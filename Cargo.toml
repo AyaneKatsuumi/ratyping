@@ -1,0 +1,11 @@
+[package]
+name = "ratyping"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ratatui = "0.20"
+crossterm = "0.26"
+csv = "1.1"
+rand = "0.8"
+chrono = "0.4"

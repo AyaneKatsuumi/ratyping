@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 /// 正解パターンを表現するトライノード。
 /// ルートから葉まで辿ることで、すべての有効なローマ字入力パターンを表す。
-#[derive(Clone)]
+#[derive(PartialEq, Clone)]
 pub struct PatternNode {
     pub children: HashMap<char, PatternNode>,
     /// children の挿入順を保持する（variants_for_unit の順序に従うため）
@@ -208,7 +208,10 @@ pub fn variants_for_unit(unit: &str) -> Vec<String> {
         "む" => &["mu"],
         "め" => &["me"],
         "も" => &["mo"],
-
+        "みゃ" => &["mya", "milya", "mixya"],
+        "みゅ" => &["myu", "milyu", "mixyu"],
+        "みょ" => &["myo", "milyo", "mixyo"],
+        
         // ── や行 ─────────────────────────────────────────
         "や" => &["ya"],
         "ゆ" => &["yu"],

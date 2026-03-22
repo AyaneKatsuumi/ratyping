@@ -1,4 +1,5 @@
 use std::error::Error;
+use std::fmt;
 use std::fs::File;
 use std::io::BufReader;
 use std::time::Instant;
@@ -47,24 +48,33 @@ impl GameMode {
     }
 }
 
-#[derive(PartialEq)]
+impl fmt::Display for GameMode {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            GameMode::Light => "Light",
+            GameMode::Medium => "Medium",
+            GameMode::Heavy => "Heavy",
+            GameMode::Custom(_, _, _) => "Custom",
+        })
+    }
+}
+
+#[derive(PartialEq, Copy, Clone)]
 pub enum DisplayMode {
     OneBlock,
     TwoBlocks,
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Copy, Clone)]
 pub enum ColorMode {
     Monochrome,
-    #[allow(dead_code)]
     Green,
     GreenYellow,
 }
 
-#[derive(PartialEq)]
+#[derive(PartialEq, Copy, Clone)]
 pub enum AlignMode {
     Left,
-    #[allow(dead_code)]
     Center,
 }
 
@@ -112,12 +122,15 @@ pub struct GameState {
     pub config: Config,
 }
 
+#[derive(Clone)]
 pub struct Config {
     pub do_countdown: bool,
     pub game_mode: GameMode,
     pub display_mode: DisplayMode,
     pub color_mode: ColorMode,
     pub alignment_mode: AlignMode,
+    pub last_player_name: String,
+    pub scores_file_path: Option<String>,
 }
 
 impl Default for Config {
@@ -128,15 +141,19 @@ impl Default for Config {
             display_mode: DisplayMode::TwoBlocks,
             color_mode: ColorMode::GreenYellow,
             alignment_mode: AlignMode::Center,
+            last_player_name: String::new(),
+            scores_file_path: None,
         }
     }
 }
+
 
 /// CSV ファイルからすべての問題を読み込む。
 pub fn load_problems(path: &str, mode: GameMode) -> Result<Vec<Problem>, Box<dyn Error>> {
     let file = File::open(path)?;
     let reader = BufReader::new(file);
     let mut csv_reader = ReaderBuilder::new().has_headers(false).from_reader(reader);
+    let (min_len, max_len) = mode.hiragana_len_range();
 
     let mut problems = Vec::new();
     for result in csv_reader.records() {
@@ -146,15 +163,15 @@ pub fn load_problems(path: &str, mode: GameMode) -> Result<Vec<Problem>, Box<dyn
         }
         let display = record[0].to_string();
         let hiragana = record[1].to_string();
-        let len_range = mode.hiragana_len_range();
-        if hiragana.chars().count() >= len_range.0 && hiragana.chars().count() <= len_range.1 {
+        let char_count = hiragana.chars().count();
+        if char_count >= min_len && char_count <= max_len {
             problems.push(Problem { display, hiragana });
-        }        
+        }
     }
     Ok(problems)
 }
 
-/// 難易度 medium（ひらがな長 4〜10）の問題をランダムに1問選ぶ。
+/// 問題をランダムに 1 問選ぶ。
 pub fn pick_problem(problems: &[Problem]) -> Option<(String, String)> {
     let mut rng = rand::thread_rng();
     problems

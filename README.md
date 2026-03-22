@@ -1,6 +1,7 @@
 # ratyping
 
-ratypingはターミナル上で動作するTUIタイピングゲームです。
+ratypingはターミナル上で動作するTUIタイピングゲームです。  
+9割くらいGPT-5 miniが書いたコード。
 
 ## 技術スタック
 

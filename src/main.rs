@@ -1,9 +1,8 @@
 ﻿use std::error::Error;
 
-use chrono::Local;
-
 mod app;
 mod game;
+mod config_io;
 mod romaji;
 mod tui;
 
@@ -15,15 +14,6 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // エラーがあっても必ずターミナルを復元する
     app.cleanup()?;
-
-    println!(
-        "Game over — Score: {} (correct: {}, mistakes: {}, {:.2} keys/s) at {}",
-        app.game.state.correct - app.game.state.mistakes,
-        app.game.state.correct,
-        app.game.state.mistakes,
-        app.game.state.correct as f64 / app.game.duration_secs as f64,
-        Local::now(),
-    );
 
     result
 }
